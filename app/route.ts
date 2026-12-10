@@ -11,8 +11,7 @@ export function GET() {
     <h1 class="h2">Um lugar para guardar, lembrar e reviver.</h1>
     <p class="lead" style="font-size:14px">Cada cliente da BE Studio Audiovisual recebe um link exclusivo com todas as memórias do seu evento.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
-      <a class="pill pill-cream" href="/demo">Ver demonstração</a>
-      <a class="pill pill-ghost" href="https://wa.me/${BE_WHATSAPP()}">Falar com a BE</a>
+      <a class="pill pill-cream" href="https://wa.me/${BE_WHATSAPP()}">Falar com a BE</a>
     </div>
     <a href="https://instagram.com/${BE_INSTAGRAM()}" style="font-size:12px;color:var(--faint);text-decoration:none">@${BE_INSTAGRAM()}</a>
   </div></div>`,

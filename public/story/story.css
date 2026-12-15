@@ -388,3 +388,5 @@ footer a{text-decoration:none}
 #hero .counter{background:rgba(15,13,11,.38);border-color:rgb(250 248 244 / .22)}
 .hl .cap{display:none}
 @media(hover:hover){.hl:hover{padding:10px 10px 28px}}
+
+@media(max-width:640px){#gal-more{width:100%;justify-content:center}}

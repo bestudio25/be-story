@@ -28,7 +28,7 @@
     <img class="op-logo" src="" data-src="logo" alt="BE Studio">
     <div class="op-stage">
       <div style="display:flex;flex-direction:column;align-items:center;gap:22px">
-        <div class="polaroid eject" id="pol" style="--rot:-2.5deg" role="img" aria-label="Foto Polaroid de Ana e Renato">
+        <div class="polaroid" id="pol" style="--rot:-2.5deg" role="img" aria-label="Foto Polaroid de Ana e Renato">
           <div class="pol-photo" id="pol-photo">
             <img id="pol-img" alt="" src="" data-src="polaroid">
             <div class="pol-dev" id="pol-dev"></div>
@@ -38,7 +38,7 @@
             <svg viewBox="0 0 340 90" aria-hidden="true"><text class="hand" id="pol-hand" x="170" y="47" text-anchor="middle"></text><text class="hand-date" id="pol-date" x="172" y="78" text-anchor="middle"></text></svg>
           </div>
         </div>
-        <div class="op-hint" id="op-hint" aria-live="polite">Toque ou balance para revelar<span class="bar"><i id="op-bar"></i></span></div>
+        <div class="op-hint" id="op-hint" hidden><span class="bar"><i id="op-bar"></i></span></div>
       </div>
       <div class="op-letter" id="op-letter" aria-live="polite">
         <div class="l title">Para guardar, lembrar e reviver. 🤎</div>
@@ -61,7 +61,7 @@
 <header id="topbar">
   <a class="brand" href="#hero" aria-label="Início"><img src="" data-src="logo" alt=""><span>BE Story</span></a>
   <nav aria-label="Seções">
-    <a href="#capitulos">Capítulos</a><a href="#destaques">Destaques</a><a href="#galeria">Galeria</a><a href="#baixar">Baixar</a><a href="#compartilhar">Compartilhar</a>
+    <a href="#capitulos">Capítulos</a><a href="#galeria">Galeria</a><a href="#baixar">Baixar</a><a href="#compartilhar">Compartilhar</a>
   </nav>
   <div style="display:flex;gap:8px;align-items:center">
     <button class="round" id="sound-btn" aria-label="Ativar trilha sonora" aria-pressed="false" hidden><svg class="icon"><use href="#i-mute"/></svg></button>
@@ -106,23 +106,6 @@
     </div>
   </section>
 
-  <!-- DESTAQUES -->
-  <section id="destaques" style="padding-top:40px">
-    <div class="wrap">
-      <div class="sec-head sec-row">
-        <div class="reveal-up" style="display:flex;flex-direction:column;gap:12px">
-          <span class="eyebrow">Escolhidos pela nossa equipe</span>
-          <h2 class="h2">Os momentos que a gente não esquece</h2>
-        </div>
-        <div class="rail-ctrl">
-          <button class="round" data-rail="hl-rail" data-dir="-1" aria-label="Anterior"><svg class="icon"><use href="#i-left"/></svg></button>
-          <button class="round" data-rail="hl-rail" data-dir="1" aria-label="Próximo"><svg class="icon"><use href="#i-right"/></svg></button>
-        </div>
-      </div>
-      <div class="rail" id="hl-rail" style="padding-top:14px"></div>
-    </div>
-  </section>
-
   <!-- GALERIA -->
   <section id="galeria" style="padding-top:40px">
     <div class="wrap">
@@ -162,12 +145,12 @@
       <div class="dl-grid">
         <div class="card dl-main reveal-up">
           <div>
-            <div class="eyebrow" style="margin-bottom:14px">Todos os arquivos</div>
+            <div class="eyebrow" style="margin-bottom:14px" id="dl-main-t">Todos os arquivos</div>
             <div class="size" id="dl-total"></div>
             <p class="lead" style="margin-top:10px;font-size:14px" id="dl-total-sub"></p>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:10px">
-            <button class="pill pill-cream" data-zip="all"><svg class="icon"><use href="#i-dl"/></svg>Baixar tudo</button>
+            <button class="pill pill-cream" data-zip="all"><svg class="icon"><use href="#i-dl"/></svg><span id="dl-all-l">Baixar tudo</span></button>
             <button class="pill pill-ghost" data-zip="fav"><svg class="icon"><use href="#i-heart"/></svg>Baixar favoritos</button>
           </div>
         </div>

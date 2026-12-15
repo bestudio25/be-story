@@ -94,10 +94,10 @@ function finishReveal(){
   done=true; paintReveal(1); dev.style.opacity=0; vibrate([18,40,18]);
   $('#op-hint').style.opacity=0;
   fitHand(hand); hand.classList.add('write'); setTimeout(()=>$('#pol-date').classList.add('in'), reduce?0:400);
-  $('#op-letter').classList.add('show'); const lines=$$('#op-letter .l'); lines.forEach((l,i)=>setTimeout(()=>l.classList.add('in'), reduce?0:1700+i*650));
+  $('#op-letter').classList.add('show'); const lines=$$('#op-letter .l'); lines.forEach((l,i)=>setTimeout(()=>l.classList.add('in'), reduce?0:900+i*450));
   if(matchMedia('(max-width:899px)').matches){ const op=$('#opening'), L=$('#op-letter'), beh=reduce?'auto':'smooth';
-    setTimeout(()=>op.scrollTo({top:Math.max(0,L.offsetTop-innerHeight*.45),behavior:beh}), reduce?0:1500);
-    setTimeout(()=>op.scrollTo({top:Math.max(0,L.offsetTop+L.offsetHeight-innerHeight+40),behavior:beh}), reduce?0:1700+lines.length*650); }
+    setTimeout(()=>op.scrollTo({top:Math.max(0,L.offsetTop-innerHeight*.45),behavior:beh}), reduce?0:900);
+    setTimeout(()=>op.scrollTo({top:Math.max(0,L.offsetTop+L.offsetHeight-innerHeight+40),behavior:beh}), reduce?0:900+lines.length*450); }
   store.set('revealed', true); track('reveal');
   // pré-carrega o vídeo do hero
   
@@ -121,13 +121,10 @@ function askMotion(){ if(motionAsked) return; motionAsked=true;
 if(typeof DeviceMotionEvent!=='undefined' && typeof DeviceMotionEvent.requestPermission!=='function') addEventListener('devicemotion', onMotion);
 
 function startOpening(){
+  // A Polaroid já aparece revelada (sem etapa de "revelar"): entra com um fade e segue para a carta.
   const revealed = store.get('revealed', false);
-  if(reduce || revealed){
-    pol.classList.remove('eject'); pol.style.opacity=0; pol.animate([{opacity:0},{opacity:1}],{duration:reduce?1:700,fill:'forwards'});
-    progress=1; finishReveal(); if(revealed){ $('#op-skip').hidden=false; }
-  } else {
-    setTimeout(()=>{ last=performance.now(); requestAnimationFrame(tick); }, 1300);
-  }
+  pol.style.opacity=0; pol.animate([{opacity:0, transform:'rotate(var(--rot)) translateY(14px)'},{opacity:1, transform:'rotate(var(--rot))'}],{duration:reduce?1:800,easing:'cubic-bezier(.2,.7,.2,1)',fill:'forwards'});
+  progress=1; finishReveal(); if(revealed){ $('#op-skip').hidden=false; }
 }
 $('#op-skip').addEventListener('click', ()=>enterSite(false));
 $('#op-go').addEventListener('click', ()=>enterSite(true));
@@ -243,15 +240,16 @@ $$('[data-rail]').forEach(b=>b.addEventListener('click',()=>{ const r=$('#'+b.da
 
 // ═════════ DESTAQUES ═════════
 const HL = FILES.filter(f=>f.highlight);
-$('#hl-rail').innerHTML = HL.map(f=>`<button class="hl" data-open="${f.id}" aria-label="${f.name}">
+if($('#hl-rail')) $('#hl-rail').innerHTML = HL.map(f=>`<button class="hl" data-open="${f.id}" aria-label="${f.name}">
   <div class="ph"><img loading="lazy" src="${M(f.thumb)}" alt="">${f.kind==='video'?`<span class="badge"><svg class="icon"><use href="#i-play"/></svg>${fmtDur(f.duration)}</span>`:''}</div>
   </button>`).join('');
 function chapterName(id){ let c=CH.find(x=>x.id===id); while(c&&c.parentId) c=CH.find(x=>x.id===c.parentId); return c?c.name:''; }
 
 // ═════════ GALERIA ═════════
-const state = { folder:null, filter:'all', q:'', sort:'asc', shown:0, list:[] };
+const state = { folder:null, filter:'all', q:'', sort:'asc', shown:0, list:[], expanded:false };
 const PAGE=12;
-function openFolder(id){ state.folder=id; renderGrid(true); }
+function openFolder(id){ state.folder=id; state.expanded=false; renderGrid(true); }
+const collapsed = () => !state.expanded && !state.folder && state.filter==='all' && !state.q.trim();
 function currentList(){
   let l = state.folder ? filesIn(state.folder) : FILES.slice();
   const counts={all:l.length, video:l.filter(f=>f.kind==='video').length, foto:l.filter(f=>f.kind==='foto').length};
@@ -286,11 +284,13 @@ function renderGrid(reset){
   if(!state.list.length){ $('#grid').innerHTML = state.filter==='fav' ? `<div class="empty" style="grid-column:1/-1"><div class="h2">Nenhum favorito ainda</div>Toque no coração das fotos e vídeos que mais emocionaram vocês.</div>` : `<div class="empty" style="grid-column:1/-1"><div class="h2">Nada por aqui</div>Tente outra palavra, como “votos” ou “pista”.</div>`; }
   const size=state.list.reduce((s,f)=>s+f.size,0);
   const folder=state.folder&&CH.find(x=>x.id===state.folder);
-  $('#gal-foot').innerHTML = state.list.length ? `<span>Mostrando ${state.shown} de ${state.list.length}${size?' · '+fmtBytes(size):''}</span>${folder?`<button class="pill pill-ghost pill-sm" data-zip="chapter:${folder.id}"><svg class="icon"><use href="#i-dl"/></svg>Baixar “${folder.name}”${size?' ('+fmtBytes(size)+')':''}</button>`:''}` : '';
+  const more = collapsed() && state.shown<state.list.length ? `<div style="flex-basis:100%;display:flex;justify-content:center"><button class="pill pill-cream" id="gal-more">Ver tudo (${state.list.length} arquivos)</button></div>` : '';
+  $('#gal-foot').innerHTML = state.list.length ? `${more}<span>Mostrando ${state.shown} de ${state.list.length}${size?' · '+fmtBytes(size):''}</span>${folder?`<button class="pill pill-ghost pill-sm" data-zip="chapter:${folder.id}"><svg class="icon"><use href="#i-dl"/></svg>Baixar “${folder.name}”${size?' ('+fmtBytes(size)+')':''}</button>`:''}` : '';
 }
 $('#gal-lead').textContent = `${FILES.length} arquivos · ${FILES.filter(f=>f.kind==='video').length} vídeos e ${FILES.filter(f=>f.kind==='foto').length} fotos, organizados na ordem em que aconteceram.`;
-new IntersectionObserver(es=>{ if(es[0].isIntersecting && state.shown<state.list.length) renderGrid(false); },{rootMargin:'600px'}).observe($('#sentinel'));
-$$('[data-filter]').forEach(b=>b.addEventListener('click',()=>{ $$('[data-filter]').forEach(x=>x.setAttribute('aria-pressed',x===b)); state.filter=b.dataset.filter; renderGrid(true); }));
+$('#gal-foot').addEventListener('click',e=>{ if(e.target.closest('#gal-more')){ state.expanded=true; renderGrid(false); } });
+new IntersectionObserver(es=>{ if(es[0].isIntersecting && state.shown<state.list.length && !collapsed()) renderGrid(false); },{rootMargin:'600px'}).observe($('#sentinel'));
+$$('[data-filter]').forEach(b=>b.addEventListener('click',()=>{ $$('[data-filter]').forEach(x=>x.setAttribute('aria-pressed',x===b)); state.filter=b.dataset.filter; state.expanded=false; renderGrid(true); }));
 let qT; $('#q').addEventListener('input',e=>{ clearTimeout(qT); qT=setTimeout(()=>{ state.q=e.target.value; renderGrid(true); },180); });
 $('#sort').addEventListener('change',e=>{ state.sort=e.target.value; renderGrid(true); });
 
@@ -353,7 +353,11 @@ async function shareFile(f){ track('share',{fileId:f.id}); const url=location.hr
 // ═════════ DOWNLOADS ═════════
 const TOTAL=FILES.reduce((s,f)=>s+f.size,0);
 $('#dl-total').innerHTML= TOTAL ? fmtBytes(TOTAL).replace(/ (GB|MB)/,'<small>$1</small>') : FILES.length+'<small>arquivos</small>';
-$('#dl-total-sub').textContent=`${FILES.length} arquivos originais em um único ZIP. Para arquivos grandes, preparamos o ZIP e avisamos quando estiver pronto.`;
+if ((DATA.raw||[]).length) {
+  $('#dl-main-t').textContent='Todos os arquivos editados';
+  $('#dl-all-l').textContent='Baixar todos os editados';
+  $('#dl-total-sub').textContent=`${FILES.length} arquivos editados, em qualidade original, num único ZIP. Os arquivos brutos (sem edição) ficam numa pasta separada, logo abaixo.`;
+} else $('#dl-total-sub').textContent=`${FILES.length} arquivos originais em um único ZIP. Para arquivos grandes, preparamos o ZIP e avisamos quando estiver pronto.`;
 // ── Arquivos brutos: baixam direto do Drive, sem o cliente precisar abrir o Drive ──
 const RAW = DATA.raw || [];
 if (RAW.length) {
